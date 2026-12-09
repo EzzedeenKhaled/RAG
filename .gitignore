@@ -47,3 +47,5 @@ chroma_data/
 .git
 .env
 pnpm-debug.log*
+
+evaluation/

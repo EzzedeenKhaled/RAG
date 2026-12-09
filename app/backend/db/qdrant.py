@@ -11,13 +11,6 @@ qdrant_client = QdrantClient(
 
 COLLECTION_NAME = "pdf_docs"
 
-qdrant_client.create_payload_index(
-    collection_name=COLLECTION_NAME,
-    field_name="chat_id",
-    field_schema=PayloadSchemaType.KEYWORD,
-    wait=True
-)
-
 if not qdrant_client.collection_exists(COLLECTION_NAME):
     qdrant_client.create_collection(
         collection_name=COLLECTION_NAME,
@@ -26,3 +19,10 @@ if not qdrant_client.collection_exists(COLLECTION_NAME):
             distance=Distance.COSINE
         )
     )
+    
+qdrant_client.create_payload_index(
+    collection_name=COLLECTION_NAME,
+    field_name="chat_id",
+    field_schema=PayloadSchemaType.KEYWORD,
+    wait=True
+)

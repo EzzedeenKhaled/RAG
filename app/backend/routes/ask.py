@@ -7,7 +7,7 @@ from services.llm import ask_gemma_with_context
 from db.qdrant import qdrant_client, COLLECTION_NAME
 from services.messages import save_message
 from services.streaming import stream_and_save
-from fastapi import BackgroundTasks
+from services.rag import retrieve_contexts
 # import traceback
 
 class Question(BaseModel):
@@ -18,7 +18,7 @@ class Question(BaseModel):
 router = APIRouter()
 
 @router.post("/ask")
-async def ask_question(question: Question, background_tasks: BackgroundTasks):
+async def ask_question(question: Question):
     try:
         user_question = question.question
         if question.chat_id:
@@ -33,18 +33,12 @@ async def ask_question(question: Question, background_tasks: BackgroundTasks):
             except Exception as e:
                 web_answer = None
 
-        q_emb = get_openrouter_embeddings([user_question])[0]
-        results = qdrant_client.query_points(
-            collection_name=COLLECTION_NAME,
-            query=q_emb,
-            limit=3
-        )
-        context = "\n\n".join(
-            point.payload["text"]
-            for point in results.points
-        )
+        contexts = retrieve_contexts(question = user_question, chat_id = question.chat_id, limit = 3)
+
+        context = "\n\n".join(contexts)
+
         stream = ask_gemma_with_context(context, user_question, web_answer)
-        generator = stream_and_save(question.chat_id, stream, background_tasks)
+        generator = stream_and_save(question.chat_id, stream)
         return StreamingResponse(generator, media_type="text/plain", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     except Exception as e:
