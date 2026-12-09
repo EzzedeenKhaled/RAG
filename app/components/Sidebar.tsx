@@ -25,9 +25,30 @@ export default function Sidebar({ isOpen }: { isOpen: boolean }) {
     : null;
 
   useEffect(() => {
-    getChats()
-      .then(setChats)
-      .finally(() => setLoading(false));
+    let active = true;
+
+    const refreshChats = async () => {
+      try {
+        const fetchedChats = await getChats();
+        if (active) setChats(fetchedChats);
+      } catch (error) {
+        console.error("Failed to load chats:", error);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    const handleNewChat = () => {
+      void refreshChats();
+    };
+
+    void refreshChats();
+    window.addEventListener("new-chat-created", handleNewChat);
+
+    return () => {
+      active = false;
+      window.removeEventListener("new-chat-created", handleNewChat);
+    };
   }, []);
 
   const handleDelete = async () => {

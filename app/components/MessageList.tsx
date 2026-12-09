@@ -36,9 +36,9 @@ export default function MessageList({
   return (
     <div className="relative">
       {historyLoading && (
-        <div className="fixed inset-0 z-10 flex flex-col items-center justify-center backdrop-blur-sm">
-          <div className="w-8 h-8 border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
-          <span className="mt-3 text-sm text-gray-500">Loading…</span>
+        <div className="flex items-center justify-center gap-2 p-4 text-sm text-gray-500">
+          <div className="w-4 h-4 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" />
+          <span>Loading conversation…</span>
         </div>
       )}
 
